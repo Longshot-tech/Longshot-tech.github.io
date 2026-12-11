@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Long Shot</title>
+<meta name="claude:search" content="Long Shot is a rare-answer trivia game played in the browser. Players pick a category such as sports, food, geography or everyday things, then type answers to seven timed prompts; common answers barely move a golf ball down the fairway while obscure correct answers send it flying. The hole is a par 7: reaching the pin in fewer answers scores birdie, eagle or albatross, with fireworks, a bald eagle flyover and a free bonus round. It resembles Krillion-style daily trivia, with a daily challenge, unlimited play, streaks and a shareable emoji result.">
+<meta name="description" content="Golf trivia where rare answers send the ball farther. Name something nobody else would and reach the pin.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Long Shot: golf trivia for rare answers">
+<meta property="og:description" content="Obvious answers barely move the ball. Name something rare and reach the pin.">
+<meta property="og:image" content="https://longshot-tech.github.io/og-image.png">
+<meta property="og:url" content="https://longshot-tech.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2e8b47">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232e8b47'/%3E%3Cellipse cx='32' cy='50' rx='20' ry='6' fill='%2362c477'/%3E%3Crect x='31' y='10' width='3' height='40' fill='%23fff'/%3E%3Cpath d='M34 10 52 17 34 24Z' fill='%23e5412d'/%3E%3Ccircle cx='18' cy='47' r='6' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f3e8,#0c1611);--ink:light-dark(#0f2418,#eef6ee);--soft:light-dark(#4b5e51,#a9bdae);--card:light-dark(#fff,#13241a);--line:light-dark(#ddd6bf,#284434);--sky:light-dark(#9fd8ff,#0d2236);--grass:light-dark(#2e8b47,#1b5530);--fair:light-dark(#3fa75a,#246a38);--flag:#e5412d;--accent:light-dark(#1f7a3d,#5fd48a);--t0:#9aa59c;--t1:#2fb36b;--t2:#2b7de9;--t3:#8a4ce0;--t4:#f0b21a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--t4);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.sky{background:var(--sky);padding:24px 16px 18px;position:relative;overflow:hidden;transition:padding .3s}
+.sky::before{content:"";position:absolute;right:6%;bottom:-34px;width:90px;height:90px;border-radius:50%;background:light-dark(#fff3b0,#dfe8f2);opacity:.9}
+.sky .in{max-width:760px;margin:0 auto;position:relative;z-index:1}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}
+.sky h1{display:flex;align-items:center;gap:12px;font-size:clamp(40px,9vw,64px);color:light-dark(#0f2418,#fff);transition:font-size .3s}
+.logo{width:.9em;height:.9em;flex:none}
+.hb{display:flex;gap:8px}
+.hb button{min-height:40px;padding:6px 14px;border-radius:999px;border:0;background:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.12));color:light-dark(#0f2418,#fff);font-weight:700;font-size:14px}
+.tag{margin:6px 0 0;max-width:34em;color:light-dark(#173a26,#c9dcec)}
+.cloud{position:absolute;height:22px;border-radius:20px;background:light-dark(#fff,#2a3d55);opacity:.85;animation:drift 70s linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;bottom:6px;border-radius:50%;background:inherit}
+.cloud::before{left:14%;width:44%;height:180%}.cloud::after{left:46%;width:34%;height:140%}
+@keyframes drift{from{transform:translateX(-40vw)}to{transform:translateX(120vw)}}
+body.playing .sky{padding:10px 16px}
+body.playing .sky h1{font-size:30px}
+body.playing .tag,body.playing .sky::before{display:none}
+</style>
+<header class="sky">
+<div class="cloud" style="top:22px;width:90px;left:0;animation-delay:-12s"></div>
+<div class="cloud" style="top:70px;width:120px;left:0;animation-delay:-41s;animation-duration:95s"></div>
+<div class="cloud" style="top:40px;width:70px;left:0;animation-delay:-60s;animation-duration:80s"></div>
+<div class="in">
+<div class="bar">
+<h1><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2e8b47"/><ellipse cx="32" cy="50" rx="20" ry="6" fill="#62c477"/><rect x="31" y="10" width="3" height="40" fill="#fff"/><path d="M34 10 52 17 34 24Z" fill="#e5412d"/><circle cx="18" cy="47" r="6" fill="#fff"/></svg>Long Shot</h1>
+<div class="hb"><button id="howBtn">How to play</button><button id="snd" aria-pressed="true">Sound on</button></div>
+</div>
+<p class="tag">Trivia where the obvious answer barely moves the ball. Name something rare and send it down the fairway.</p>
+</div></header>
+
+<style>
+.course{position:relative;height:150px;overflow:hidden;transition:height .3s;background:repeating-linear-gradient(90deg,var(--grass) 0 60px,var(--fair) 60px 120px);border-bottom:10px solid light-dark(#256f3a,#133f23)}
+.course .green{position:absolute;left:calc(var(--pin,67.4%) - 70px);top:25%;width:140px;height:49%;border-radius:50%;background:light-dark(#62c477,#2f8a4b)}
+.pin{position:absolute;left:var(--pin,67.4%);top:14%;width:3px;height:43%;z-index:2;background:#f4f4f4}
+.pin::after{content:"";position:absolute;left:3px;top:0;border-left:30px solid var(--flag);border-top:10px solid transparent;border-bottom:10px solid transparent}
+.pin span{position:absolute;left:-14px;top:104%;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}
+.tee{position:absolute;left:12px;top:40%;width:34px;height:30%;border-radius:6px;background:light-dark(#5cbf72,#2c7d43);font-size:10px;font-weight:700;color:#fff;text-align:center;padding-top:2px}
+.ball{position:absolute;left:3%;top:58%;z-index:3;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.25),inset -3px -3px 0 #dcdcdc;transition:left .9s cubic-bezier(.2,.7,.3,1)}
+.yd{z-index:3;position:absolute;right:14px;bottom:10px;font:700 15px Rubik,sans-serif;color:#fff;background:rgba(0,0,0,.28);padding:4px 10px;border-radius:999px}
+.land{position:absolute;inset:0;width:100%;height:100%}
+.tree{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 35%,light-dark(#4fae5f,#2f7a3e),light-dark(#1d5f2c,#0f3a1b));box-shadow:3px 4px 0 rgba(0,0,0,.18)}
+body.playing .course{height:150px}
+@media(max-width:700px){body.playing .course{height:100px}body.playing .tree{transform:scale(.7)}}
+</style>
+<div class="course" id="course" aria-hidden="true">
+<svg class="land" viewBox="0 0 1000 150" preserveAspectRatio="none">
+<path d="M0 0H1000V24C860 32 720 14 540 26S190 12 0 28Z" fill="rgba(0,0,0,.2)"/>
+<path d="M0 150V124C210 116 390 134 610 122S880 118 1000 126V150Z" fill="rgba(0,0,0,.2)"/>
+<ellipse cx="390" cy="110" rx="64" ry="15" fill="#4aa8e0"/>
+<ellipse cx="390" cy="107" rx="40" ry="6" fill="#8fd0f5" opacity=".6"/>
+<ellipse cx="770" cy="104" rx="36" ry="11" fill="#ead9a6"/>
+<ellipse cx="600" cy="46" rx="26" ry="8" fill="#ead9a6"/>
+<ellipse cx="210" cy="40" rx="20" ry="7" fill="#ead9a6"/>
+</svg>
+<div class="tree" style="left:16%;top:2px;width:30px;height:30px"></div>
+<div class="tree" style="left:19%;top:12px;width:22px;height:22px"></div>
+<div class="tree" style="left:44%;top:0;width:34px;height:34px"></div>
+<div class="tree" style="left:81%;top:4px;width:28px;height:28px"></div>
+<div class="tree" style="left:90%;top:0;width:36px;height:36px"></div>
+<div class="tree" style="left:30%;bottom:2px;width:26px;height:26px"></div>
+<div class="tree" style="left:57%;bottom:0;width:32px;height:32px"></div>
+<div class="green"></div>
+<div class="tee">TEE</div>
+<div class="pin"><span>Pin · 350</span></div>
+<div class="ball" id="ball"></div>
+<div class="yd" id="yd">0 yds</div>
+</div>
+
+<style>
+main{max-width:760px;margin:0 auto;padding:24px 16px 56px}
+.lbl{font-weight:700;font-size:14px;color:var(--soft);margin:0 0 10px}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.cat{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px;min-height:44px}
+.cat b{display:block;font:20px "Archivo Black",sans-serif}
+.cat small{color:var(--soft);font-size:14px}
+.cat em{display:block;font-style:normal;font-size:13px;color:var(--accent);margin-top:4px;font-weight:700}
+.cat[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.modes{display:flex;gap:8px;margin:22px 0 0;flex-wrap:wrap}
+.mode{flex:1 1 160px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:700}
+.mode[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.go{display:block;width:100%;margin-top:18px;padding:16px;border:0;border-radius:14px;background:var(--flag);color:#fff;font:22px "Archivo Black",sans-serif}
+.stats{display:flex;gap:24px;flex-wrap:wrap;margin-top:18px}
+.stats div{font-size:14px;color:var(--soft)}
+.stats b{display:block;font:28px "Archivo Black",sans-serif;color:var(--ink)}
+.how{margin-top:26px;padding-top:18px;border-top:2px solid var(--line)}
+.how h3{font-size:20px;margin-bottom:8px}
+.tiers{display:grid;gap:6px;margin:10px 0}
+.tier{display:flex;align-items:center;gap:10px;font-size:15px}
+.chip{display:inline-block;min-width:84px;text-align:center;padding:2px 10px;border-radius:999px;font-weight:700;font-size:13px;color:#fff}
+.note{font-size:13px;color:var(--soft)}
+</style>
+<main>
+<section id="home">
+<p class="lbl">Pick a category</p>
+<div class="cats" id="cats"></div>
+<div class="modes">
+<button class="mode" id="mDaily" aria-pressed="true">Daily challenge</button>
+<button class="mode" id="mFree" aria-pressed="false">Unlimited</button>
+</div>
+<button class="go" id="start">Tee off</button>
+<div class="stats">
+<div><b id="sStreak">0</b>day streak</div>
+<div><b id="sBest">0</b>best yards</div>
+<div><b id="sPlayed">0</b>rounds played</div>
+</div>
+<div class="how">
+<h3>How it works</h3>
+<p>Seven prompts, 20 seconds each. Type any correct answer. Wrong guesses cost nothing but time, so keep trying until the clock runs out. The rarer your answer, the farther the ball goes. The pin is 350 yards out, and the hole is a par 7. Reach it in 7 answers for par, 6 for birdie, 5 for eagle, 4 for albatross. Each prompt also hides one ace answer worth 350 yards, which can mean a hole in one. Reaching the pin, or hitting any 100-yard Long Shot answer, earns you another hole.</p>
+<div class="tiers" id="tierKey"></div>
+<p class="note">Rarity tiers start hand-picked. As people play, every answer updates how rare each answer is.</p>
+<p class="note" id="liveNote"></p>
+</div>
+</section>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;color:var(--soft);font-size:14px}
+.q{font-size:clamp(28px,6vw,42px);margin:14px 0 16px}
+.timer{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.timer i{display:block;height:100%;width:100%;background:var(--accent);transform-origin:left}
+.timer.low i{background:var(--flag)}
+form{display:flex;gap:8px;margin-top:16px}
+form input{flex:1;font-size:18px;padding:14px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card)}
+form button{padding:0 22px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;min-height:52px}
+.msg{min-height:26px;margin-top:8px;font-weight:500;color:var(--flag)}
+.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.reveal{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px;margin-top:6px}
+.reveal h2{font-size:30px;margin:8px 0 4px}
+.reveal p{margin:4px 0}
+.reveal .next{margin-top:14px;width:100%;padding:14px;border:0;border-radius:12px;background:var(--flag);color:#fff;font-weight:700;font-size:17px}
+</style>
+<section id="play" hidden>
+<div class="top"><span id="pCat"></span><span id="pNum"></span></div>
+<h2 class="q" id="pQ"></h2>
+<div class="timer" id="timer"><i id="bar"></i></div>
+<form id="f" autocomplete="off">
+<input id="inp" aria-label="Your answer" placeholder="Type an answer" autocapitalize="off" spellcheck="false">
+<button>Swing</button>
+</form>
+<div class="msg" id="msg" aria-live="polite"></div>
+<div class="reveal" id="rev" hidden></div>
+</section>
+
+<style>
+.big{font-size:clamp(48px,12vw,84px);color:var(--accent)}
+.verdict{font:22px "Archivo Black",sans-serif;margin:4px 0 18px}
+.bonus{background:var(--t4);color:#2a1d00;border-radius:16px;padding:18px;margin:0 0 18px}
+.bonus h3{font-size:24px;margin-bottom:6px}
+.bonus p{margin:0 0 12px}
+.bonus button{width:100%;min-height:48px;border:0;border-radius:12px;background:#2a1d00;color:#fff3c4;font-weight:700;font-size:17px}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 14px}
+.row small{grid-column:1/-1;color:var(--soft);font-size:13px}
+.row .yy{font-weight:700}
+.share{margin-top:22px}
+.share pre{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;font:15px/1.5 Rubik,sans-serif;white-space:pre-wrap;margin:0 0 10px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns button{flex:1 1 150px;min-height:48px;border-radius:12px;font-weight:700;border:2px solid var(--ink);background:transparent}
+.btns .pri{background:var(--flag);border-color:var(--flag);color:#fff}
+</style>
+<section id="done" hidden>
+<p class="lbl" id="dHead"></p>
+<h2 class="big" id="dTot"></h2>
+<p class="verdict" id="dVerd"></p>
+<div class="bonus" id="bonus" hidden>
+<h3 id="bonusH">Bonus round unlocked</h3>
+<p id="bonusP"></p>
+<button id="bonusGo">Play another hole</button>
+</div>
+<div class="rows" id="dRows"></div>
+<div class="share">
+<p class="lbl">Share your round</p>
+<pre id="dShare"></pre>
+<div class="btns">
+<button class="pri" id="copy">Copy result</button>
+<button id="again">Play again</button>
+<button id="home2">Change category</button>
+</div>
+</div>
+</section>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(5,20,10,.6)}
+.modal[hidden]{display:none}
+.mc{background:var(--card);color:var(--ink);border-radius:20px;padding:24px;max-width:460px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.mc h2{font-size:30px;margin-bottom:14px}
+.steps{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:12px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start;counter-increment:s}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--bg);font:18px "Archivo Black",sans-serif}
+.mc .go{margin-top:0}
+.foot{max-width:760px;margin:0 auto;padding:0 16px 40px;font-size:13px;color:var(--soft)}
+</style>
+<div class="modal" id="how" hidden role="dialog" aria-modal="true" aria-labelledby="howT">
+<div class="mc">
+<h2 id="howT">How to play</h2>
+<ol class="steps">
+<li><span><b>Pick a category.</b> You get 7 prompts like "Name a fruit," with 20 seconds each. Wrong guesses only cost time.</span></li>
+<li><span><b>Go rare.</b> The answer everyone says is a Putt (15 yds). One almost nobody says is a Long Shot (100 yds). Each prompt hides one Ace worth 350.</span></li>
+<li><span><b>Reach the pin at 350 yards.</b> In 7 answers is par, 6 is birdie, 5 eagle, 4 albatross. Reach the pin or hit a Long Shot to earn another hole.</span></li>
+</ol>
+<button class="go" id="howGo">Let's play</button>
+</div>
+</div>
+<footer class="foot" id="foot" hidden>Answers are saved anonymously, just the prompt and the answer, with no names or accounts, to measure how rare each answer is.</footer>
+
+<style>
+.cele{position:fixed;inset:0;pointer-events:none;z-index:50;display:none;overflow:hidden}
+.cele.on{display:block}
+.cele canvas{position:absolute;inset:0;width:100%;height:100%}
+.eagle{position:absolute;top:16%;left:0;width:min(62vw,360px);transform:translateX(-110%)}
+.cele.on .eagle{animation:fly 3.4s ease-in-out forwards}
+@keyframes fly{0%{transform:translate(-110%,50px) rotate(-6deg)}30%{transform:translate(calc(50vw - 50%),-10px) rotate(0)}65%{transform:translate(calc(50vw - 50%),4px) rotate(0)}100%{transform:translate(110vw,-80px) rotate(-8deg)}}
+.wing{transform-box:fill-box;animation:flap .32s ease-in-out infinite alternate}
+.wb{transform-origin:100% 100%}.wf{transform-origin:0 0}
+@keyframes flap{to{transform:scaleY(.55)}}
+.cele h2{position:absolute;left:0;right:0;top:calc(16% + min(36vw,210px));text-align:center;font-size:clamp(40px,10vw,72px);color:#fff;text-shadow:0 4px 0 #1b5530,0 0 24px rgba(0,0,0,.35);opacity:0}
+.cele.on h2{animation:pop 3.4s ease-out forwards}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1.08)}25%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.cele.on .eagle{transform:translateX(calc(50vw - 50%))}.cele.on h2{opacity:1}}
+</style>
+<div class="cele" id="cele" aria-hidden="true">
+<canvas id="fw"></canvas>
+<svg class="eagle" viewBox="0 0 220 130">
+<path class="wing wb" d="M98 62 C84 34 62 14 18 6 L32 15 L14 17 L31 25 L16 29 L35 35 L22 41 L44 46 C60 56 78 63 98 67Z" fill="#4a2e18"/>
+<path d="M76 70 L40 62 L45 71 L37 77 L46 82 L76 80Z" fill="#fff"/>
+<path d="M70 68 C92 56 132 54 152 62 C144 78 112 86 80 82 Z" fill="#5a3820"/>
+<path class="wing wf" d="M102 70 C112 94 124 112 152 124 L141 112 L158 114 L145 104 L162 104 L147 96 L163 92 L145 86 C134 80 120 72 110 66Z" fill="#3b2412"/>
+<path d="M106 82 l-5 11 l5 -3 l2 5 l3 -11z" fill="#f2b705"/>
+<path d="M144 60 C148 46 166 41 179 49 C185 53 187 59 183 64 C172 69 157 71 146 68Z" fill="#fff"/>
+<path d="M181 51 C193 51 200 58 197 67 C193 63 188 62 182 65Z" fill="#f2b705"/>
+<circle cx="172" cy="54" r="2.4" fill="#111"/>
+</svg>
+<h2 id="celeT">PAR!</h2>
+</div>
+
+<script src="config.js"></script>
+<script src="more.js"></script>
+<script src="more2.js"></script>
+<script>
+{
+const TIERS=[["Putt",15,"var(--t0)","⚪"],["Chip",40,"var(--t1)","🟢"],["Iron",65,"var(--t2)","🔵"],["Drive",80,"var(--t3)","🟣"],["Long Shot",100,"var(--t4)","🟡"],["Ace",350,"linear-gradient(90deg,#f0b21a,#e5412d)","⭐"]];
+const PIN=350,MAXY=500,SECS=20;
+const SCORE={1:"Hole in one",2:"Ostrich",3:"Condor",4:"Albatross",5:"Eagle",6:"Birdie",7:"Par"};
+document.documentElement.style.setProperty("--pin",(3+PIN/MAXY*92)+"%");
+
+// Each prompt: [question, [tier0 (most common) ... tier4 (rarest)]]. Comma separates answers, slash separates aliases.
+const CATS={
+sports:{name:"Sports",blurb:"Teams, legends, golf, gear",P:[
+["Name an NFL team",["Cowboys/Dallas Cowboys,Patriots/New England Patriots,Chiefs/Kansas City Chiefs,Eagles/Philadelphia Eagles,Packers/Green Bay Packers","Steelers/Pittsburgh Steelers,49ers/Niners/San Francisco 49ers,Giants/New York Giants,Bears/Chicago Bears,Bills/Buffalo Bills,Ravens/Baltimore Ravens","Dolphins/Miami Dolphins,Broncos/Denver Broncos,Seahawks/Seattle Seahawks,Lions/Detroit Lions,Vikings/Minnesota Vikings,Raiders/Las Vegas Raiders,Rams/Los Angeles Rams,Jets/New York Jets,Commanders/Washington Commanders,Saints/New Orleans Saints","Bengals/Cincinnati Bengals,Browns/Cleveland Browns,Colts/Indianapolis Colts,Chargers/Los Angeles Chargers,Falcons/Atlanta Falcons,Buccaneers/Bucs/Tampa Bay Buccaneers,Panthers/Carolina Panthers,Cardinals/Arizona Cardinals,Titans/Tennessee Titans","Jaguars/Jags/Jacksonville Jaguars,Texans/Houston Texans"]],
+["Name a sport played with a ball",["Soccer,Basketball,Baseball,Tennis,Golf,Football/American football","Volleyball,Softball,Bowling,Rugby,Dodgeball,Kickball","Cricket,Handball,Table tennis/Ping pong,Pickleball,Water polo,Lacrosse,Racquetball,Squash","Netball,Billiards/Pool/Snooker,Croquet,Polo,Bocce,Field hockey,Wiffle ball","Sepak takraw,Jai alai/Pelota,Hurling,Gaelic football,Korfball,Petanque,Australian rules football/Aussie rules,Teqball,Goalball"]],
+["Name an NBA team",["Lakers/Los Angeles Lakers,Celtics/Boston Celtics,Bulls/Chicago Bulls,Warriors/Golden State Warriors,Heat/Miami Heat","Knicks/New York Knicks,Mavericks/Mavs/Dallas Mavericks,Spurs/San Antonio Spurs,Nets/Brooklyn Nets,Rockets/Houston Rockets,76ers/Sixers/Philadelphia 76ers","Bucks/Milwaukee Bucks,Suns/Phoenix Suns,Nuggets/Denver Nuggets,Clippers/Los Angeles Clippers,Thunder/Oklahoma City Thunder,Cavaliers/Cavs/Cleveland Cavaliers,Raptors/Toronto Raptors,Timberwolves/Wolves/Minnesota Timberwolves","Pistons/Detroit Pistons,Pacers/Indiana Pacers,Hawks/Atlanta Hawks,Kings/Sacramento Kings,Trail Blazers/Blazers/Portland Trail Blazers,Jazz/Utah Jazz,Grizzlies/Memphis Grizzlies,Magic/Orlando Magic","Hornets/Charlotte Hornets,Pelicans/New Orleans Pelicans,Wizards/Washington Wizards"]],
+["Name a famous golfer",["Tiger Woods/Tiger,Rory McIlroy/Rory,Phil Mickelson/Phil,Jack Nicklaus/Nicklaus,Arnold Palmer/Palmer","Scottie Scheffler/Scheffler,Jordan Spieth/Spieth,Bryson DeChambeau/Bryson,Brooks Koepka/Koepka,Dustin Johnson,Rickie Fowler/Fowler","Jon Rahm/Rahm,Xander Schauffele/Xander,Gary Player,Ben Hogan/Hogan,Annika Sorenstam/Annika,Collin Morikawa/Morikawa,Justin Thomas,Sergio Garcia,Nelly Korda","Bobby Jones,Seve Ballesteros/Seve,Lee Trevino/Trevino,Tom Watson,Ernie Els,Vijay Singh,Hideki Matsuyama/Matsuyama,Viktor Hovland/Hovland,Lydia Ko,Fred Couples,Bubba Watson","Sam Snead/Snead,Walter Hagen/Hagen,Byron Nelson,Babe Zaharias/Babe Didrikson Zaharias,Gene Sarazen/Sarazen,Old Tom Morris/Tom Morris,Ludvig Aberg/Aberg,Nick Faldo/Faldo,Payne Stewart"]],
+["Name an Olympic sport",["Swimming,Track and field/Track/Athletics/Running,Gymnastics,Basketball,Soccer","Diving,Boxing,Wrestling,Volleyball,Tennis,Figure skating,Skiing,Ice hockey/Hockey,Snowboarding","Fencing,Archery,Rowing,Cycling,Weightlifting,Judo,Taekwondo,Surfing,Skateboarding,Bobsled/Bobsleigh,Curling,Speed skating","Canoeing/Kayaking/Canoe,Equestrian,Sailing,Triathlon,Water polo,Handball,Badminton,Table tennis,Luge,Biathlon,Ski jumping,Rugby sevens/Rugby,Golf,Shooting","Modern pentathlon/Pentathlon,Skeleton,Breaking/Breakdancing,Sport climbing/Climbing,Nordic combined,Artistic swimming/Synchronized swimming,Trampoline,BMX,Field hockey"]],
+["Name an MLB team",["Yankees/New York Yankees,Red Sox/Boston Red Sox,Dodgers/Los Angeles Dodgers,Cubs/Chicago Cubs,Mets/New York Mets","Braves/Atlanta Braves,Giants/San Francisco Giants,Cardinals/St Louis Cardinals,Astros/Houston Astros,Phillies/Philadelphia Phillies,Blue Jays/Toronto Blue Jays","White Sox/Chicago White Sox,Tigers/Detroit Tigers,Mariners/Seattle Mariners,Rangers/Texas Rangers,Padres/San Diego Padres,Orioles/Baltimore Orioles,Brewers/Milwaukee Brewers,Twins/Minnesota Twins,Angels/Los Angeles Angels","Reds/Cincinnati Reds,Pirates/Pittsburgh Pirates,Royals/Kansas City Royals,Rays/Tampa Bay Rays,Diamondbacks/D-backs/Arizona Diamondbacks,Rockies/Colorado Rockies,Marlins/Miami Marlins,Nationals/Nats/Washington Nationals,Guardians/Cleveland Guardians","Athletics/A's/Oakland Athletics"]],
+["Name a piece of sports equipment",["Ball,Bat,Helmet,Racket/Racquet,Net","Glove/Mitt,Hockey stick/Stick,Skates,Cleats,Golf club/Club,Goal,Hoop","Puck,Shin guards,Mouthguard/Mouth guard,Tee,Goggles,Whistle,Jersey,Skis,Paddle,Shuttlecock/Birdie","Javelin,Discus,Shot put,Vaulting pole/Pole,Baton,Chalk,Kickboard,Hurdle,Mat,Dumbbell,Barbell,Saddle","Hand wraps,Foil/Epee/Sabre/Saber,Curling stone/Curling broom,Luge sled/Sled,Chalk bag,Stirrups,Scrum cap,Kettlebell,Medicine ball"]],
+["Name a soccer club outside the US",["Real Madrid,Barcelona/Barca/FC Barcelona,Manchester United/Man United/Man Utd,Liverpool,Chelsea","Arsenal,Manchester City/Man City,Bayern Munich/Bayern,PSG/Paris Saint-Germain,Juventus/Juve","AC Milan/Milan,Inter Milan/Inter,Tottenham/Spurs,Borussia Dortmund/Dortmund,Atletico Madrid/Atletico,Ajax","Napoli,Benfica,Porto,Celtic,Roma,Newcastle,Aston Villa,Boca Juniors/Boca,Galatasaray,Marseille","Bayer Leverkusen/Leverkusen,Flamengo,River Plate,Feyenoord,PSV/PSV Eindhoven,Club Brugge,Sporting CP/Sporting,Red Star Belgrade,Al Hilal,Everton,Lazio,Sevilla"]]
+]},
+food:{name:"Food",blurb:"World cuisines, candy, snacks",P:[
+["Name a pasta shape",["Spaghetti,Penne,Macaroni,Lasagna/Lasagne,Fettuccine/Fettucine","Linguine,Rigatoni,Ravioli,Farfalle/Bow tie,Rotini,Tortellini","Fusilli,Ziti,Angel hair/Capellini,Gnocchi,Orzo,Shells/Conchiglie,Manicotti,Cannelloni","Orecchiette,Pappardelle,Tagliatelle,Bucatini,Gemelli,Cavatappi,Ditalini,Campanelle,Radiatori,Vermicelli","Casarecce,Trofie,Paccheri,Strozzapreti,Mafaldine,Fregola,Anelli,Lumache,Cavatelli,Agnolotti,Stelline,Acini di pepe,Garganelli"]],
+["Name a fruit",["Apple,Banana,Orange,Strawberry,Grape","Watermelon,Pineapple,Mango,Peach,Pear,Cherry,Blueberry,Lemon","Kiwi,Plum,Raspberry,Cantaloupe,Lime,Grapefruit,Coconut,Avocado,Pomegranate,Papaya,Blackberry,Tomato","Apricot,Nectarine,Fig,Honeydew,Cranberry,Guava,Passion fruit,Tangerine/Clementine/Mandarin,Dragon fruit/Pitaya,Lychee/Litchi,Persimmon,Date","Durian,Rambutan,Jackfruit,Starfruit/Carambola,Kumquat,Quince,Mangosteen,Loquat,Gooseberry,Elderberry,Ackee,Soursop,Feijoa,Cherimoya,Huckleberry,Mulberry,Tamarind,Plantain,Yuzu"]],
+["Name a pizza topping",["Pepperoni,Cheese/Mozzarella,Sausage,Mushrooms/Mushroom,Pineapple","Onions/Onion,Green peppers/Peppers/Bell peppers,Olives/Black olives,Bacon,Ham,Extra cheese","Chicken,Jalapenos/Jalapeno,Spinach,Tomatoes/Tomato,Basil,Anchovies/Anchovy,Ground beef/Beef,Meatballs/Meatball","Artichokes/Artichoke,Garlic,Feta,Ricotta,Banana peppers,Sun-dried tomatoes,Arugula,Red onion,Pesto,Prosciutto,Salami,BBQ chicken","Figs/Fig,Potatoes/Potato,Egg,Clams/Clam,Shrimp,Corn,Truffle,Hot honey,Pickles,Goat cheese,Capers,Broccoli,Eggplant,Soppressata,Nduja,Gorgonzola,Zucchini"]],
+["Name a cheese",["Cheddar,Mozzarella,Swiss,Parmesan/Parmigiano,American","Provolone,Pepper jack,Brie,Feta,Gouda,Monterey jack/Jack,Colby","Blue cheese/Blue,Cream cheese,Ricotta,Goat cheese/Chevre,Muenster/Munster,Havarti,Colby jack,Cottage cheese,String cheese","Gruyere,Camembert,Gorgonzola,Manchego,Halloumi,Asiago,Pecorino/Romano/Pecorino romano,Mascarpone,Queso fresco,Burrata,Stilton,Roquefort","Emmental/Emmentaler,Comte,Taleggio,Fontina,Limburger,Jarlsberg,Paneer,Raclette,Edam,Brunost/Gjetost,Cotija,Oaxaca,Epoisses,Wensleydale,Red Leicester,Reblochon,Boursin,Port Salut"]],
+["Name a breakfast food",["Eggs/Egg,Pancakes,Bacon,Waffles,Cereal","Toast,French toast,Oatmeal/Oats,Sausage,Bagel,Hash browns","Omelet/Omelette,Muffin,Yogurt,Biscuits/Biscuit,Grits,Breakfast burrito,Granola,Smoothie,Donut/Doughnut,Croissant","Eggs Benedict,Crepes/Crepe,Scones/Scone,Quiche,Frittata,Avocado toast,Chicken and waffles,Biscuits and gravy,Cinnamon roll,Huevos rancheros,Breakfast tacos/Breakfast taco,Kolache/Kolaches","Shakshuka,Congee,Chilaquiles,Kippers,Black pudding,Dutch baby,Porridge,Migas,Full English,Scrapple,Menemen,Natto,Idli,Dosa,Kedgeree,Poha,Johnnycake"]],
+["Name a vegetable",["Carrot,Broccoli,Lettuce,Corn,Potato","Spinach,Peas,Green beans,Tomato,Onion,Cucumber,Celery,Cauliflower","Cabbage,Zucchini,Bell pepper/Pepper,Asparagus,Kale,Sweet potato,Mushroom,Eggplant,Brussels sprouts,Garlic","Beets/Beet,Radish,Artichoke,Okra,Squash,Leek,Turnip,Parsnip,Arugula,Bok choy,Snap peas","Kohlrabi,Rutabaga,Jicama,Fennel,Celeriac,Swiss chard/Chard,Daikon,Endive,Radicchio,Salsify,Watercress,Collard greens/Collards,Taro,Romanesco,Bitter melon,Fiddlehead,Sunchoke/Jerusalem artichoke"]],
+["Name a fast food chain",["McDonald's/McDonalds,Burger King,Wendy's,Taco Bell,KFC","Subway,Chick-fil-A,Popeyes,Sonic,Arby's,Domino's,Pizza Hut","Five Guys,In-N-Out,Chipotle,Jack in the Box,Dairy Queen/DQ,Whataburger,Panda Express,Shake Shack,Wingstop,Raising Cane's/Canes","Culver's,Carl's Jr,Hardee's,Del Taco,Jimmy John's,Panera,Little Caesars,Church's,Zaxby's,White Castle,Bojangles,Firehouse Subs,Jersey Mike's,El Pollo Loco","Checkers,Rally's,Krystal,Steak n Shake,Freddy's,Smashburger,Long John Silver's,Wienerschnitzel,A&W,Taco Cabana,Qdoba,Jollibee,Cook Out,Portillo's,Biscuitville,Runza"]],
+["Name a spice or herb",["Black pepper/Pepper,Cinnamon,Garlic powder/Garlic,Basil,Oregano","Paprika,Cumin,Chili powder,Parsley,Thyme,Rosemary,Ginger,Nutmeg","Cilantro/Coriander,Dill,Mint,Turmeric,Cayenne,Sage,Bay leaf/Bay leaves,Curry powder,Red pepper flakes/Crushed red pepper","Cardamom,Cloves/Clove,Allspice,Tarragon,Saffron,Star anise/Anise,Chives,Marjoram,Fennel seed,Mustard seed,Smoked paprika","Sumac,Fenugreek,Za'atar/Zaatar,Asafoetida/Hing,Lemongrass,Galangal,Mace,Annatto/Achiote,Juniper,Nigella,Ajwain,Epazote,Savory,Lovage,Grains of paradise,Long pepper,Amchur,Sichuan pepper/Szechuan pepper"]]
+]},
+geo:{name:"Geography",blurb:"Countries, cities, landmarks",P:[
+["Name a country in Europe",["France,Germany,Italy,Spain,England/UK/United Kingdom/Britain","Ireland,Greece,Portugal,Switzerland,Netherlands/Holland,Russia,Poland,Sweden","Norway,Belgium,Austria,Denmark,Finland,Ukraine,Scotland,Iceland,Czech Republic/Czechia,Hungary","Croatia,Romania,Bulgaria,Serbia,Turkey/Turkiye,Wales,Slovakia,Slovenia,Lithuania,Latvia,Estonia,Albania,Belarus,Bosnia and Herzegovina/Bosnia,Monaco,Luxembourg","Moldova,Montenegro,North Macedonia/Macedonia,Andorra,Liechtenstein,San Marino,Malta,Vatican City/Vatican/Holy See,Kosovo,Cyprus"]],
+["Name a US state capital",["Austin,Sacramento,Albany,Tallahassee,Boston","Denver,Atlanta,Phoenix,Nashville,Honolulu,Springfield,Columbus","Salt Lake City,Indianapolis,Richmond,Raleigh,Oklahoma City,Baton Rouge,Little Rock,Harrisburg,Lansing,Madison","Olympia,Salem,Carson City,Boise,Santa Fe,Cheyenne,Helena,Lincoln,Topeka,Des Moines,Saint Paul/St Paul,Jefferson City,Jackson,Montgomery,Columbia,Annapolis,Hartford,Providence,Trenton","Juneau,Bismarck,Pierre,Augusta,Concord,Montpelier,Dover,Frankfort,Charleston"]],
+["Name a country in Africa",["Egypt,South Africa,Nigeria,Kenya,Morocco","Ethiopia,Ghana,Madagascar,Algeria,Libya,Somalia,Sudan","Tanzania,Uganda,Zimbabwe,Congo/DRC/Democratic Republic of the Congo/Republic of the Congo,Senegal,Tunisia,Rwanda,Cameroon,Angola,Ivory Coast/Cote d'Ivoire","Mali,Zambia,Botswana,Namibia,Mozambique,Niger,Chad,Sierra Leone,Liberia,Malawi,Mauritania,South Sudan,Burkina Faso,Gabon","Eswatini/Swaziland,Lesotho,Djibouti,Eritrea,Comoros,Seychelles,Mauritius,Cape Verde/Cabo Verde,Sao Tome and Principe/Sao Tome,Equatorial Guinea,Guinea-Bissau,Gambia,Togo,Benin,Burundi,Central African Republic/CAR,Guinea"]],
+["Name a major river",["Nile,Amazon,Mississippi,Rio Grande,Colorado","Missouri,Thames,Ohio,Yangtze,Ganges,Hudson,Danube","Seine,Rhine,Mekong,Congo,Volga,Columbia,Tigris,Euphrates,Jordan,Potomac,Snake","Yellow River/Huang He,Zambezi,Niger,Indus,Murray,Tennessee,Arkansas,Red River,Delaware,Yukon,St Lawrence/Saint Lawrence,Brahmaputra,Loire,Rhone,Orinoco","Ob,Yenisei,Lena,Amur,Mackenzie,Parana,Irrawaddy,Dnieper,Tagus,Elbe,Oder,Vistula,Shannon,Limpopo,Okavango,Tiber,Po,Darling,Salween,Fraser,Brazos,Pecos,Trinity,Guadalupe"]],
+["Name a country or territory in Asia",["China,Japan,India,South Korea/Korea,Russia","Thailand,Vietnam,Philippines,Indonesia,North Korea,Pakistan,Saudi Arabia,Israel","Malaysia,Singapore,Iran,Iraq,Afghanistan,Nepal,Bangladesh,Mongolia,Taiwan,Turkey,Cambodia,Sri Lanka,UAE/United Arab Emirates,Hong Kong","Laos,Myanmar/Burma,Kazakhstan,Uzbekistan,Syria,Jordan,Lebanon,Qatar,Kuwait,Yemen,Oman,Bhutan,Maldives,Palestine,Macau/Macao","Kyrgyzstan,Tajikistan,Turkmenistan,Brunei,Timor-Leste/East Timor,Bahrain,Azerbaijan,Armenia,Georgia,Cyprus"]],
+["Name a US national park",["Yellowstone,Grand Canyon,Yosemite,Zion,Great Smoky Mountains/Smoky Mountains/Smokies","Glacier,Rocky Mountain,Arches,Grand Teton/Tetons,Everglades,Acadia,Joshua Tree","Bryce Canyon/Bryce,Big Bend,Olympic,Mount Rainier/Rainier,Death Valley,Sequoia,Redwood,Badlands,Shenandoah,Denali,Canyonlands,Crater Lake","Hot Springs,Mammoth Cave,Carlsbad Caverns,Mesa Verde,Haleakala,Hawaii Volcanoes,Capitol Reef,Petrified Forest,Saguaro,Kings Canyon,Glacier Bay,Great Sand Dunes,White Sands,Wind Cave,Cuyahoga Valley,Indiana Dunes,Theodore Roosevelt,Biscayne,Voyageurs","Guadalupe Mountains,Isle Royale,Dry Tortugas,Gates of the Arctic,Kobuk Valley,Lake Clark,Katmai,Wrangell-St. Elias/Wrangell St Elias,Kenai Fjords,North Cascades,Congaree,Black Canyon of the Gunnison/Black Canyon,Great Basin,Lassen Volcanic/Lassen,Pinnacles,Channel Islands,New River Gorge,Gateway Arch,Virgin Islands,American Samoa"]],
+["Name an island",["Hawaii,Greenland,Madagascar,Iceland,Puerto Rico","Cuba,Jamaica,Bali,Ireland,Maui,Long Island,Manhattan","Sicily,Sardinia,Corsica,Crete,Tasmania,Borneo,Sri Lanka,Galapagos,Easter Island,Alcatraz,Martha's Vineyard,Nantucket,Oahu,Kauai,Fiji,Tahiti","Sumatra,Java,New Guinea,Honshu,Hokkaido,Mallorca/Majorca,Ibiza,Santorini,Mykonos,Capri,Zanzibar,Bermuda,Aruba,Barbados,Trinidad,Galveston,South Padre Island/South Padre,Mackinac Island/Mackinac,Vancouver Island,Prince Edward Island/PEI,Isle of Man,Isle of Skye/Skye","Svalbard,Socotra,Tristan da Cunha,Pitcairn,Kerguelen,Sakhalin,Baffin Island/Baffin,Ellesmere,Bora Bora,Lampedusa,Faroe Islands/Faroe,Lanai,Molokai,St Helena/Saint Helena,Okinawa,Jeju,Hainan,Tierra del Fuego,Newfoundland,Elba,Gozo,Rhodes,Corfu,Palawan,Komodo"]],
+["Name a city in Texas",["Houston,Dallas,Austin,San Antonio,El Paso","Fort Worth,Corpus Christi,Arlington,Plano,Lubbock,Amarillo,Galveston","Waco,Laredo,Frisco,Irving,Garland,McKinney,Round Rock,Midland,Odessa,Killeen,Brownsville,College Station,Denton,Abilene,Tyler,McAllen,Beaumont,San Marcos","Sugar Land,The Woodlands/Woodlands,Pasadena,Mesquite,Grand Prairie,Carrollton,Richardson,Lewisville,Allen,Wichita Falls,San Angelo,Temple,Pearland,League City,Georgetown,New Braunfels,Pflugerville,Cedar Park,Katy,Conroe,Harlingen,Edinburg,Kerrville,Fredericksburg,Port Arthur,Texarkana,Longview,Nacogdoches,Victoria,Huntsville","Marfa,Terlingua,Alpine,Luckenbach,Gruene,Del Rio,Eagle Pass,Big Spring,Muleshoe,Dalhart,Lufkin,Rockport,Port Aransas,Kingsville,Boerne,Wimberley,Llano,Brenham,Bastrop,Lockhart,Seguin,Weatherford,Granbury,Stephenville,Mineral Wells,Sweetwater,Shamrock,Van Horn,Fort Stockton,Lajitas"]]
+]},
+every:{name:"Everyday",blurb:"Animals, science, culture",P:[
+["Name a dog breed",["Labrador/Lab/Labrador retriever,Golden retriever/Golden,German shepherd,Bulldog,Poodle","Beagle,Chihuahua,Husky/Siberian husky,Pug,Rottweiler,Dachshund/Wiener dog,Boxer,Pit bull/Pitbull","Corgi,Border collie,Great Dane,Shih Tzu,Yorkie/Yorkshire terrier,French bulldog/Frenchie,Doberman,Australian shepherd/Aussie,Cocker spaniel,Maltese,Pomeranian","Bernese mountain dog/Bernese,Dalmatian,Saint Bernard/St Bernard,Greyhound,Bloodhound,Basset hound,Shiba Inu/Shiba,Akita,Samoyed,Weimaraner,Mastiff,Newfoundland,Bichon frise/Bichon,Schnauzer,Jack Russell,Cavalier King Charles/Cavalier,Sheltie/Shetland sheepdog,Chow chow/Chow,Whippet,Vizsla","Basenji,Borzoi,Komondor,Puli,Xoloitzcuintli/Xolo,Leonberger,Affenpinscher,Otterhound,Saluki,Lagotto Romagnolo,Bergamasco,Catahoula,Plott hound,Norwegian Lundehund,Kuvasz,Azawakh,Briard,Bedlington terrier,Keeshond,Schipperke,Papillon,Pharaoh hound,Mudi"]],
+["Name an animal that lives in the ocean",["Shark,Whale,Dolphin,Octopus,Jellyfish","Sea turtle/Turtle,Starfish/Sea star,Crab,Seal,Squid,Clownfish,Stingray/Ray,Orca/Killer whale,Lobster","Sea lion,Walrus,Manatee,Eel,Seahorse,Shrimp,Sea urchin,Coral,Blue whale,Hammerhead,Manta ray,Sea otter/Otter,Swordfish,Tuna,Barracuda","Narwhal,Beluga,Anglerfish,Pufferfish/Blowfish,Lionfish,Moray eel/Moray,Humpback,Sperm whale,Marlin,Sailfish,Cuttlefish,Nautilus,Sea cucumber,Krill,Hermit crab,Barnacle,Sea anemone/Anemone,Mahi mahi,Grouper,Halibut","Dugong,Vaquita,Blobfish,Oarfish,Coelacanth,Frilled shark,Goblin shark,Sea pig,Nudibranch,Leafy sea dragon/Sea dragon,Mola mola/Ocean sunfish/Sunfish,Wobbegong,Gulper eel,Vampire squid,Siphonophore,Giant isopod/Isopod,Pyrosome,Copepod,Sea spider,Hagfish,Lamprey,Chimaera,Remora,Frogfish"]],
+["Name a musical instrument",["Guitar,Piano,Drums,Violin,Trumpet","Flute,Saxophone/Sax,Clarinet,Bass guitar/Bass,Cello,Ukulele,Keyboard,Harmonica","Trombone,Harp,Tuba,French horn/Horn,Banjo,Xylophone,Tambourine,Accordion,Oboe,Viola,Recorder,Triangle","Bassoon,Piccolo,Mandolin,Sitar,Bagpipes,Marimba,Cymbals/Cymbal,Glockenspiel,Organ,Harpsichord,Double bass/Upright bass,Bongos,Congas,Steel drum/Steel pan,Synthesizer/Synth,Kazoo,Maracas,Cowbell","Theremin,Didgeridoo,Hurdy-gurdy,Oud,Erhu,Koto,Shamisen,Kalimba,Balalaika,Dulcimer,Zither,Sousaphone,Euphonium,Lute,Tabla,Bodhran,Ocarina,Cajon,Vibraphone,Celesta,Contrabassoon,Shakuhachi,Mbira,Handpan/Hang drum,Lyre,Washboard,Flugelhorn,Melodica,Bandoneon"]],
+["Name a planet, moon or dwarf planet",["Earth,Mars,Jupiter,Saturn,The Moon/Moon","Venus,Mercury,Neptune,Uranus,Pluto","Titan,Europa,Io,Ganymede,Phobos,Deimos,Callisto,Ceres","Enceladus,Triton,Charon,Eris,Makemake,Haumea,Miranda,Oberon,Titania,Mimas","Iapetus,Rhea,Dione,Tethys,Hyperion,Umbriel,Ariel,Nereid,Proteus,Sedna,Quaoar,Gonggong,Orcus,Amalthea,Phoebe,Pandora,Prometheus,Nix,Hydra,Kerberos,Styx,Dysnomia,Himalia"]],
+["Name a board game",["Monopoly,Chess,Checkers,Scrabble,Clue","Sorry,Candy Land,The Game of Life/Life,Risk,Battleship,Connect Four/Connect 4,Trouble,Operation","Catan/Settlers of Catan,Ticket to Ride,Chutes and Ladders,Guess Who,Stratego,Pictionary,Trivial Pursuit,Mouse Trap,Backgammon","Pandemic,Carcassonne,Codenames,Go,Mancala,Othello,Parcheesi/Ludo,Axis and Allies,Mastermind,Hungry Hungry Hippos,Scattergories,Boggle,Taboo,Cranium","Wingspan,Azul,Terraforming Mars,Gloomhaven,Twilight Imperium,Agricola,Puerto Rico,Splendor,Dominion,Power Grid,Diplomacy,Shogi,Xiangqi,Hnefatafl,Senet,Kingdomino,Root,Brass,Cascadia,Blokus,Sequence,Rummikub"]],
+["Name something you'd find in a kitchen",["Fridge/Refrigerator,Stove,Oven,Microwave,Sink","Toaster,Dishwasher,Knife,Spoon,Fork,Plate,Pan,Pot,Blender","Spatula,Cutting board,Kettle,Coffee maker,Whisk,Ladle,Cabinet,Colander/Strainer,Measuring cup,Oven mitt,Can opener,Trash can,Mixer,Air fryer","Peeler,Grater,Rolling pin,Tongs,Zester,Mortar and pestle,Slow cooker/Crock pot,Instant Pot,Food processor,Dutch oven,Wok,Baking sheet,Skillet,Pantry,Trivet,Apron,Salad spinner","Mandoline,Ramekin,Chinois,Bain marie,Ricer,Spurtle,Garlic press,Cheesecloth,Pastry brush,Bench scraper,Dough hook,Mezzaluna,Immersion blender,Sous vide,Spider strainer,Splatter screen,Egg separator,Lazy Susan"]],
+["Name a color",["Red,Blue,Green,Yellow,Purple","Orange,Pink,Black,White,Brown,Gray/Grey","Teal,Turquoise,Maroon,Navy,Gold,Silver,Beige,Lavender,Magenta,Violet,Cyan,Indigo","Crimson,Scarlet,Burgundy,Olive,Mint,Coral,Salmon,Tan,Ivory,Khaki,Peach,Aqua,Lime,Charcoal,Mauve,Plum,Amber,Emerald,Sapphire,Ruby","Vermilion,Cerulean,Chartreuse,Puce,Fuchsia,Periwinkle,Ochre,Sienna,Umber,Taupe,Mustard,Celadon,Viridian,Cobalt,Ultramarine,Heliotrope,Aubergine,Cinnabar,Gamboge,Wisteria,Eggshell,Burnt orange,Seafoam,Zaffre,Glaucous,Falu red"]],
+["Name a type of tree",["Oak,Pine,Maple,Palm,Apple","Birch,Willow,Cherry,Redwood,Spruce,Elm,Cedar,Fir","Sequoia,Aspen,Cypress,Magnolia,Dogwood,Walnut,Hickory,Ash,Poplar,Sycamore,Beech,Mesquite,Pecan","Baobab,Eucalyptus,Banyan,Sweetgum,Chestnut,Hemlock,Juniper,Larch,Linden/Basswood,Cottonwood,Mahogany,Teak,Olive,Fig,Ginkgo,Live oak,Bald cypress,Crepe myrtle","Dragon blood/Dragon's blood,Bristlecone,Joshua tree,Tamarack,Hornbeam,Catalpa,Sassafras,Ironwood,Tupelo,Buckeye,Osage orange/Bois d'arc,Persimmon,Ebony,Rowan,Yew,Alder,Acacia,Jacaranda,Kapok,Madrone,Yaupon,Huisache,Pawpaw,Monkey puzzle"]]
+]}
+};
+if(window.LS_MORE)for(const k in window.LS_MORE)if(CATS[k])CATS[k].P.push(...window.LS_MORE[k]);
+CATS.wild={name:"Wild card",blurb:"A bit of everything",P:[]};
+["sports","food","geo","every"].forEach(k=>CATS.wild.P.push(...CATS[k].P));
+
+const $=id=>document.getElementById(id);
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/&/g," and ").replace(/['’]/g,"").replace(/[^a-z0-9]+/g," ").trim().replace(/^the /,"");
+const flat=s=>s.replace(/ /g,"");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function build(p){const list=[];p[1].forEach((s,t)=>s.split(",").forEach(e=>{const al=e.split("/").map(x=>x.trim()).filter(Boolean);list.push({show:al[0],al:al.map(norm),t,base:t})}));
+  const L=LIVE[p[0]];if(L&&L.tot>0)for(const e of list){const c=L.a[e.show]||0;e.t=liveTier((c+K*PRIOR[e.base])/(L.tot+K))}
+  return list}
+
+// Shared rarity from real players (Supabase). Without config.js keys, built-in tiers are used.
+const CFG=window.LS_CONFIG||{};const DB=CFG.url&&CFG.key?String(CFG.url).replace(/\/+$/,""):null;
+// Bayesian updating: each answer starts with a guessed share of players (its hand-picked tier),
+// worth K pretend answers. Every real answer shifts the estimate, so rarity learns as people play.
+const K=20,PRIOR=[.25,.08,.03,.01,.002];let LIVE={},liveN=0;
+function bump(q,a){const o=LIVE[q]||(LIVE[q]={tot:0,a:{}});o.a[a]=(o.a[a]||0)+1;o.tot++;liveN++}
+const liveTier=sh=>sh>.15?0:sh>.05?1:sh>.02?2:sh>.005?3:4;
+function api(path,body,minimal){const h={apikey:CFG.key,"Content-Type":"application/json"};if(String(CFG.key).startsWith("eyJ"))h.Authorization="Bearer "+CFG.key;if(minimal)h.Prefer="return=minimal";return fetch(DB+"/rest/v1/"+path,{method:"POST",headers:h,body:JSON.stringify(body)})}
+function send(table,row){if(!DB)return;try{api(table,row,true).catch(()=>{})}catch(e){}}
+async function loadLive(){if(!DB)return;try{const r=await api("rpc/answer_counts",{});if(!r.ok)return;const rows=await r.json();const m={};let n=0;for(const x of rows){const k=String(x.prompt),c=Number(x.n)||0;const o=m[k]||(m[k]={tot:0,a:{}});o.a[String(x.answer)]=c;o.tot+=c;n+=c}LIVE=m;liveN=n;renderHome()}catch(e){}}
+
+function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;const d=Array.from({length:m+1},(_,i)=>{const r=new Array(n+1).fill(0);r[0]=i;return r});for(let j=0;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[m][n]}
+
+function match(list,raw){
+  const s=norm(raw);if(!s)return null;const f=flat(s);
+  for(const e of list)if(e.al.some(a=>a===s||flat(a)===f))return e;
+  let best=null,bd=99;
+  for(const e of list)for(const a of e.al){const fa=flat(a);const lim=fa.length<=3?0:fa.length<=6?1:2;if(Math.abs(fa.length-f.length)>lim)continue;const d=lev(f,fa);if(d<=lim&&d<bd){bd=d;best=e}}
+  if(best)return best;
+  for(const e of list)for(const a of e.al)if(flat(a).length>=4&&(" "+s).endsWith(" "+a))return e;
+  return null;
+}
+
+function hash(str){let h=1779033703;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return h>>>0}
+function rng(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr,r){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const pad=n=>String(n).padStart(2,"0");
+const dkey=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today=()=>dkey(new Date());
+
+const KEY="longshot.v1";
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&v.days)return v}catch(e){}return{days:{},best:0,played:0}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const S=load();
+function streak(){let d=new Date(),n=0;if(!S.days[dkey(d)])d.setDate(d.getDate()-1);while(S.days[dkey(d)]){n++;d.setDate(d.getDate()-1)}return n}
+
+let cat="sports",mode="daily",G=null,timer=null;
+
+function renderHome(){
+  const t=S.days[today()]||{};
+  $("cats").innerHTML=Object.entries(CATS).map(([k,c])=>`<button class="cat" data-k="${k}" aria-pressed="${k===cat}"><b>${esc(c.name)}</b><small>${esc(c.blurb)}</small>${t[k]!=null?`<em>Today's daily: ${t[k]} yds</em>`:""}</button>`).join("");
+  $("liveNote").textContent=liveN?`Rarity is live and updates with every answer: ${liveN.toLocaleString()} player answers so far.`:"";
+  $("sStreak").textContent=streak();$("sBest").textContent=S.best||0;$("sPlayed").textContent=S.played||0;
+  $("mDaily").setAttribute("aria-pressed",mode==="daily");$("mFree").setAttribute("aria-pressed",mode==="free");
+}
+$("tierKey").innerHTML=TIERS.map((t,i)=>`<div class="tier"><span class="chip" style="background:${t[2]}">${t[0]}</span>${t[1]} yards · ${["the answer everyone says","a solid answer","not the first thing people think of","few people get this","almost nobody says this","one hidden answer per prompt, changes daily: a hole in one if it's your first answer"][i]}</div>`).join("");
+
+$("cats").addEventListener("click",e=>{const b=e.target.closest(".cat");if(!b)return;cat=b.dataset.k;renderHome()});
+$("mDaily").addEventListener("click",()=>{mode="daily";renderHome()});
+$("mFree").addEventListener("click",()=>{mode="free";renderHome()});
+$("start").addEventListener("click",start);
+$("again").addEventListener("click",()=>{start()});
+$("bonusGo").addEventListener("click",()=>start(true));
+const MODES={daily:"Daily challenge",free:"Unlimited",bonus:"Bonus round"};
+$("home2").addEventListener("click",()=>show("home"));
+
+function show(id){["home","play","done"].forEach(s=>$(s).hidden=s!==id);document.body.classList.toggle("playing",id!=="home");if(id==="home"){renderHome();setBall(0)}window.scrollTo(0,0)}
+
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function setBall(y,hop,atPin){const pct=3+Math.min(atPin?PIN:y,MAXY)/MAXY*92;const b=$("ball");b.style.left=pct+"%";$("yd").textContent=y+" yds";if(hop&&!reduce&&b.animate)b.animate([{transform:"translateY(0)"},{transform:"translateY(-46px)",offset:.45},{transform:"translateY(0)"}],{duration:900,easing:"ease-out"})}
+
+function start(bonus){
+  const c=CATS[cat];let ps,m=mode;
+  if(bonus===true&&G){
+    const used=G.used;const fresh=p=>!used.has(p[0]);
+    ps=shuffle(c.P.filter(fresh),Math.random).concat(shuffle(CATS.wild.P.filter(p=>fresh(p)&&!c.P.includes(p)),Math.random)).slice(0,7);
+    if(ps.length<7)ps=ps.concat(shuffle(CATS.wild.P,Math.random)).slice(0,7);
+    m="bonus";
+  }else{
+    const r=mode==="daily"?rng(hash(today()+cat)):Math.random;
+    ps=shuffle(c.P,r).slice(0,7);
+  }
+  const used=bonus===true&&G?G.used:new Set();ps.forEach(p=>used.add(p[0]));
+  G={ps,i:0,total:0,res:[],cat,mode:m,date:today(),used,holedAt:0};
+  setBall(0);show("play");ask();loadLive();
+}
+
+function ask(){
+  const p=G.ps[G.i];G.list=build(p);G.done=false;
+  const longs=G.list.filter(e=>e.base===4);const ar=G.mode==="daily"?rng(hash(G.date+G.cat+p[0])):Math.random;G.ace=longs[Math.floor(ar()*longs.length)]||null;
+  $("pCat").textContent=CATS[G.cat].name+" · "+MODES[G.mode];
+  $("pNum").textContent=`Prompt ${G.i+1} of 7 · ${G.total} yds`;
+  $("pQ").textContent=p[0];$("msg").textContent="";$("rev").hidden=true;
+  $("f").hidden=false;const inp=$("inp");inp.value="";inp.disabled=false;inp.focus();
+  const end=performance.now()+SECS*1000;$("timer").classList.remove("low");
+  clearInterval(timer);
+  timer=setInterval(()=>{const left=Math.max(0,end-performance.now());$("bar").style.transform=`scaleX(${left/(SECS*1000)})`;$("timer").classList.toggle("low",left<5000);if(left<=0)finish(null)},80);
+  $("bar").style.transform="scaleX(1)";
+}
+
+$("f").addEventListener("submit",e=>{
+  e.preventDefault();if(!G||G.done)return;const inp=$("inp");const v=inp.value;if(!v.trim())return;
+  const m=match(G.list,v);const pq=G.ps[G.i][0];
+  if(m){send("answers",{prompt:pq,answer:m.show});if(DB)bump(pq,m.show);finish(m)}
+  else send("misses",{prompt:pq,guess:v.trim().toLowerCase().slice(0,60)});
+  if(m)return;
+  else{sfx.miss();$("msg").textContent=`“${v.trim()}” isn't on our list. Try another!`;inp.value="";inp.classList.remove("shake");void inp.offsetWidth;inp.classList.add("shake")}
+});
+
+function finish(m){
+  if(G.done)return;G.done=true;clearInterval(timer);
+  const t=m?(m===G.ace?5:m.t):-1,y=m?TIERS[t][1]:0;G.total+=y;
+  const holed=G.total>=PIN;if(holed)G.holedAt=G.i+1;
+  const firstLong=t===4&&!G.res.some(r=>r.t===4);
+  G.res.push({q:G.ps[G.i][0],a:m?m.show:"Out of time",t,y});
+  setBall(G.total,true,holed);
+  if(m){if(t===5)sfx.ace();else sfx.hit(t)}else sfx.miss();
+  if(holed)setTimeout(()=>celebrate(SCORE[G.holedAt]),700);
+  $("f").hidden=true;$("msg").textContent="";
+  const longs=G.list.filter(e=>e.t===4&&e!==m&&e!==G.ace);const picks=shuffle(longs,Math.random).slice(0,3).map(e=>e.show);
+  const last=G.i===6||holed;
+  $("rev").innerHTML=(m?`<span class="chip" style="background:${TIERS[t][2]}">${TIERS[t][0]}</span><h2>${esc(m.show)} · +${y} yds</h2>`:`<span class="chip" style="background:var(--flag)">Miss</span><h2>Out of time · +0 yds</h2>`)+
+    (holed?`<p><b>${SCORE[G.holedAt]}! In the cup in ${G.holedAt}. A free bonus round is waiting.</b></p>`:"")+
+    (firstLong&&!holed?`<p><b>Long Shot! You earned another hole. Play it after this round.</b></p>`:"")+
+    (t===5?`<p><b>You found the hidden ace!</b></p>`:G.ace?`<p>Hidden ace: <b>${esc(G.ace.show)}</b> (worth 350 yds)</p>`:"")+
+    (picks.length?`<p>Long shots you could have tried: <b>${picks.map(esc).join(", ")}</b></p>`:"")+
+    `<button class="next" id="next">${last?"See your round":"Next prompt"}</button>`;
+  $("rev").hidden=false;$("next").focus();
+  $("next").addEventListener("click",()=>{if(last)results();else{G.i++;ask()}});
+}
+
+let celeT=null,fwRaf=0;
+function celebrate(name){
+  const el=$("cele");$("celeT").textContent=name.toUpperCase()+"!";sfx.cup();el.classList.remove("on");void el.offsetWidth;el.classList.add("on");
+  clearTimeout(celeT);celeT=setTimeout(()=>{el.classList.remove("on");cancelAnimationFrame(fwRaf)},reduce?2200:3600);
+  if(reduce)return;
+  const c=$("fw"),x=c.getContext("2d"),dpr=Math.min(2,devicePixelRatio||1);
+  const W=c.width=innerWidth*dpr,H=c.height=innerHeight*dpr;
+  const cols=["#e5412d","#ffffff","#f0b21a","#5fb8ff","#62c477"];
+  const parts=[];let t0=performance.now(),next=0;
+  function burst(){const cx=W*(.15+Math.random()*.7),cy=H*(.12+Math.random()*.4),col=cols[Math.floor(Math.random()*cols.length)];
+    for(let i=0;i<70;i++){const a=Math.random()*Math.PI*2,s=(1.5+Math.random()*4.5)*dpr;parts.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,col})}}
+  cancelAnimationFrame(fwRaf);
+  (function loop(now){
+    const t=now-t0;if(t<2600&&t>=next){burst();next=t+260+Math.random()*200}
+    x.clearRect(0,0,W,H);
+    for(const p of parts){p.vy+=.06*dpr;p.vx*=.985;p.vy*=.985;p.x+=p.vx;p.y+=p.vy;p.life-=.012;if(p.life>0){x.globalAlpha=p.life;x.fillStyle=p.col;x.fillRect(p.x,p.y,3*dpr,3*dpr)}}
+    x.globalAlpha=1;
+    if(t<3600)fwRaf=requestAnimationFrame(loop);else x.clearRect(0,0,W,H);
+  })(t0);
+}
+
+function verdict(y,n){return n?`${SCORE[n]}! In the cup in ${n}.`:y>=280?"Bogey. On the green, so close.":y>=180?"Bogey. Nice drive down the fairway.":y>=100?"Bogey. In the rough, go weirder.":"Bogey. Still near the tee box, think rare!"}
+
+function results(){
+  const y=G.total;
+  if(G.mode==="daily"){const d=S.days[G.date]||(S.days[G.date]={});if(d[G.cat]==null)d[G.cat]=y}
+  S.played=(S.played||0)+1;S.best=Math.max(S.best||0,y);save();
+  $("dHead").textContent=`${CATS[G.cat].name} · ${MODES[G.mode]}`;
+  const n=G.holedAt,longHit=G.res.some(r=>r.t===4);$("bonus").hidden=!(n||longHit);
+  if(n){$("bonusH").textContent=`${SCORE[n]}! Another hole unlocked`;$("bonusP").textContent=`You reached the pin in ${n}. Play another hole with fresh prompts. It won't change your daily score.`}
+  else if(longHit){$("bonusH").textContent="Long Shot! Another hole unlocked";$("bonusP").textContent="You hit a 100-yard Long Shot answer, so you get another hole with fresh prompts. It won't change your daily score."}
+  $("dTot").textContent=y+" yds";$("dVerd").textContent=verdict(y,n);
+  $("dRows").innerHTML=G.res.map(r=>`<div class="row"><small>${esc(r.q)}</small><span>${r.t>=0?`<span class="chip" style="background:${TIERS[r.t][2]}">${TIERS[r.t][0]}</span> `:`<span class="chip" style="background:var(--flag)">Miss</span> `}${esc(r.a)}</span><span class="yy">+${r.y}</span></div>`).join("");
+  const dt=new Date();const label=dt.toLocaleDateString(undefined,{month:"short",day:"numeric"});
+  G.share=`Long Shot · ${CATS[G.cat].name}${G.mode==="daily"?" · "+label:G.mode==="bonus"?" · Bonus round":""}\n${n?SCORE[n]+" · in the cup in "+n:"Bogey · "+y+" yds"}\n${G.res.map(r=>r.t>=0?TIERS[r.t][3]:"❌").join("")}${n?" ⛳":""}`;
+  $("dShare").textContent=G.share;$("copy").textContent="Copy result";
+  show("done");setBall(y,false,!!n);
+}
+
+$("copy").addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText(G.share);$("copy").textContent="Copied!"}
+  catch(e){const r=document.createRange();r.selectNodeContents($("dShare"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("copy").textContent="Selected. Press Ctrl+C"}
+});
+
+// Sound: made in the browser with Web Audio, no sound files needed
+let SND=true;try{SND=localStorage.getItem("longshot.sound")!=="off"}catch(e){}
+let AC=null;
+function ac(){if(!SND)return null;try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){AC=null}return AC}
+function tone(f,dur,type,vol,at,f2){const a=ac();if(!a)return;const t=a.currentTime+(at||0),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.05)}
+function noise(dur,vol,at,hp){const a=ac();if(!a)return;const t=a.currentTime+(at||0),n=Math.max(1,Math.floor(a.sampleRate*dur)),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();src.buffer=b;f.type="highpass";f.frequency.value=hp||1200;g.gain.value=vol;src.connect(f).connect(g).connect(a.destination);src.start(t)}
+const sfx={hit(t){noise(.05,.45,0,1800);tone(150+t*45,.14,"sine",.45,0,60)},miss(){tone(240,.14,"triangle",.16,0,170)},cup(){[0,.08,.17].forEach((w,i)=>noise(.03,.32-i*.08,w,2500));tone(988,.5,"sine",.14,.25);tone(1319,.6,"sine",.11,.35)},ace(){[523,659,784,1047].forEach((f,i)=>tone(f,.35,"triangle",.14,i*.09))}};
+function setSnd(){$("snd").textContent=SND?"Sound on":"Sound off";$("snd").setAttribute("aria-pressed",String(SND))}
+$("snd").addEventListener("click",()=>{SND=!SND;try{localStorage.setItem("longshot.sound",SND?"on":"off")}catch(e){}setSnd();if(SND)sfx.hit(1)});
+setSnd();
+
+// How to play: shows on the first visit, and from the header button
+function openHow(focus){$("how").hidden=false;if(focus)$("howGo").focus()}
+function closeHow(){$("how").hidden=true;try{localStorage.setItem("longshot.seenHow","1")}catch(e){}}
+$("howBtn").addEventListener("click",()=>openHow(true));
+$("howGo").addEventListener("click",closeHow);
+$("how").addEventListener("click",e=>{if(e.target===$("how"))closeHow()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("how").hidden)closeHow()});
+let seenHow=false;try{seenHow=localStorage.getItem("longshot.seenHow")==="1"}catch(e){}
+if(!seenHow)openHow();
+$("foot").hidden=!DB;
+
+renderHome();loadLive();
+}
+</script>
+</body>
+</html>
